@@ -42,6 +42,10 @@ create table if not exists public.settings (
   updated_at  timestamptz not null default now()
 );
 
+-- 表权限：新版 Supabase 新建的表默认不对网页端开放，只授权给已登录用户
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.card_types, public.sales, public.settings to authenticated;
+
 -- 行级权限：每个人只能看、改自己的数据
 alter table public.card_types enable row level security;
 alter table public.sales      enable row level security;
