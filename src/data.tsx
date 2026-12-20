@@ -5,12 +5,14 @@ import type { ImportRow } from './lib/csv'
 import type { CardType, NewCardType, NewSale, Rates, Sale } from './lib/types'
 import { DEFAULT_RATES } from './lib/types'
 import { todayISO } from './lib/date'
+import type { TierMap } from './lib/ratios'
 
 interface Ctx {
   store: DataStore
   types: CardType[]
   sales: Sale[]
   rates: Rates
+  tiers: TierMap
   loading: boolean
   error: string | null
   today: string
@@ -22,6 +24,7 @@ interface Ctx {
   updateType(id: string, patch: Partial<NewCardType>): Promise<void>
   deleteType(id: string): Promise<void>
   saveRates(r: Rates): Promise<void>
+  saveTiers(m: TierMap): Promise<void>
   importRows(rows: ImportRow[]): Promise<number>
   // 看板 / 走势共用的选择
   sel: { player: string; typeId: string }
@@ -42,6 +45,7 @@ export function DataProvider({ store, children }: { store: DataStore; children: 
   const [types, setTypes] = useState<CardType[]>([])
   const [sales, setSales] = useState<Sale[]>([])
   const [rates, setRatesState] = useState<Rates>(DEFAULT_RATES)
+  const [tiers, setTiersState] = useState<TierMap>({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [sel, setSelState] = useState<{ player: string; typeId: string }>(() => {
@@ -64,7 +68,8 @@ export function DataProvider({ store, children }: { store: DataStore; children: 
     if (!silent) setLoading(true)
     setError(null)
     try {
-      const [t, s, r] = await Promise.all([store.listCardTypes(), store.listSales(), store.getRates()])
+      const [t, s, r, tm] = await Promise.all([store.listCardTypes(), store.listSales(), store.getRates(), store.getTiers().catch(() => ({}))])
+      setTiersState(tm)
       setTypes(t)
       setSales(s)
       setRatesState(r)
@@ -85,6 +90,7 @@ export function DataProvider({ store, children }: { store: DataStore; children: 
       types,
       sales,
       rates,
+      tiers,
       loading,
       error,
       today: todayISO(),
@@ -121,13 +127,17 @@ export function DataProvider({ store, children }: { store: DataStore; children: 
         await store.setRates(r)
         setRatesState({ ...r, updated_at: new Date().toISOString() })
       },
+      async saveTiers(m) {
+        setTiersState(m)
+        await store.setTiers(m)
+      },
       async importRows(rows) {
         const n = await doImport(store, rows, types)
         await reload(true)
         return n
       },
     }),
-    [store, types, sales, rates, loading, error, reload, sel, setSel],
+    [store, types, sales, rates, tiers, loading, error, reload, sel, setSel],
   )
 
   return <DataCtx.Provider value={value}>{children}</DataCtx.Provider>

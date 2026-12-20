@@ -62,3 +62,6 @@ create policy "own sales" on public.sales
 drop policy if exists "own settings" on public.settings;
 create policy "own settings" on public.settings
   for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- v1.2 球员分档（已建好表的项目单独运行这一行即可）
+alter table public.settings add column if not exists player_tiers jsonb not null default '{}'::jsonb;

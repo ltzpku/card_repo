@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import type { DataStore } from './store'
+import { NeedSqlError, loadLocalTiers, saveLocalTiers, type DataStore } from './store'
+import type { TierMap } from './ratios'
 import type { CardType, Rates, Sale } from './types'
 import { DEFAULT_RATES } from './types'
 
@@ -63,6 +64,19 @@ export function createCloudStore(sb: SupabaseClient): DataStore {
     async setRates(r: Rates) {
       const { data } = await sb.auth.getUser()
       check(await sb.from('settings').upsert({ user_id: data.user?.id, usd_cny: r.usd_cny, eur_cny: r.eur_cny, updated_at: new Date().toISOString() }))
+    },
+    async getTiers() {
+      const r = check(await sb.from('settings').select('*').maybeSingle()) as Record<string, unknown> | null
+      // 还没加 player_tiers 字段时，先用本机存的
+      if (!r || !('player_tiers' in r)) return loadLocalTiers()
+      return { ...loadLocalTiers(), ...((r.player_tiers as TierMap | null) ?? {}) }
+    },
+    async setTiers(m: TierMap) {
+      saveLocalTiers(m)
+      const { data } = await sb.auth.getUser()
+      const res = await sb.from('settings').upsert({ user_id: data.user?.id, player_tiers: m })
+      if (res.error && /player_tiers/.test(res.error.message)) throw new NeedSqlError(res.error.message)
+      check(res)
     },
   }
 }

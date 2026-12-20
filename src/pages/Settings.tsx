@@ -1,11 +1,24 @@
 import { useState } from 'react'
 import { useData } from '../data'
-import { Button, Card, Field, Input } from '../components/ui'
+import { Button, Card, Field, Input, Segmented } from '../components/ui'
+import { usePlayers } from '../components/pickers'
+import { TIERS, TIER_HINT, TIER_LABEL, tierOf, type Tier } from '../lib/ratios'
+import { NeedSqlError } from '../lib/store'
 import { rowsFromSheetCsv, toCsv, type ImportRow } from '../lib/csv'
 import { supabase } from '../lib/supabase'
 
 export default function Settings({ email }: { email?: string | null }) {
-  const { store, rates, saveRates, types, sales, importRows } = useData()
+  const { store, rates, saveRates, types, sales, importRows, tiers, saveTiers } = useData()
+  const players = usePlayers()
+  const [tierMsg, setTierMsg] = useState<string | null>(null)
+  async function setTier(p: string, t: Tier) {
+    setTierMsg(null)
+    try {
+      await saveTiers({ ...tiers, [p]: t })
+    } catch (e) {
+      setTierMsg(e instanceof NeedSqlError ? 'SQL' : '保存失败：' + (e as Error).message)
+    }
+  }
   const [usd, setUsd] = useState(String(rates.usd_cny))
   const [eur, setEur] = useState(String(rates.eur_cny))
   const [rateMsg, setRateMsg] = useState<string | null>(null)
@@ -81,10 +94,40 @@ export default function Settings({ email }: { email?: string | null }) {
       <Card title="卡种管理">
         <div className="flex items-center justify-between gap-2">
           <p className="text-sm text-slate-600 dark:text-slate-400">共 {types.length} 个卡种，可以加备注、删除没用到的卡种。</p>
-          <Button variant="soft" onClick={() => (location.hash = '#/types')}>
+          <Button variant="soft" className="shrink-0 whitespace-nowrap" onClick={() => (location.hash = '#/types')}>
             打开
           </Button>
         </div>
+      </Card>
+
+      <Card title="球员分档">
+        <p className="mb-3 text-xs text-slate-500">
+          {TIERS.map((t) => `${TIER_LABEL[t]}：${TIER_HINT[t]}`).join('；')}。查价换算时优先参考同档球员的价格比例。
+        </p>
+        <ul className="space-y-2">
+          {players.map((p) => (
+            <li key={p} className="flex items-center justify-between gap-3">
+              <span className="min-w-0 truncate text-sm font-medium">{p}</span>
+              <div className="w-48 shrink-0">
+                <Segmented
+                  value={String(tierOf(p, tiers) ?? '')}
+                  onChange={(v) => setTier(p, Number(v) as Tier)}
+                  options={TIERS.map((t) => ({ value: String(t), label: TIER_LABEL[t] }))}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
+        {tierMsg === 'SQL' ? (
+          <div className="mt-3 rounded-lg bg-amber-50 p-2 text-xs text-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+            已保存在这台设备上。要在其他设备同步，请在 Supabase → SQL Editor 运行一次：
+            <code className="mt-1 block select-all break-all rounded bg-white/70 p-1.5 font-mono dark:bg-black/30">
+              alter table public.settings add column if not exists player_tiers jsonb not null default '{}'::jsonb;
+            </code>
+          </div>
+        ) : (
+          tierMsg && <p className="mt-2 text-xs text-rose-600">{tierMsg}</p>
+        )}
       </Card>
 
       <Card title="汇率（1 单位 = 多少人民币）">

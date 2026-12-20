@@ -45,6 +45,7 @@ npm run dev
 
 1. 注册 https://supabase.com ，点 **New project**。区域（Region）现在可以选 **Frankfurt（eu-central）**；以后主要在国内用，可以考虑新建在新加坡或东京并迁移数据。数据库密码自己记好。
 2. 项目建好后，左侧 **SQL Editor → New query**，把 `supabase/schema.sql` 全部内容粘进去，点 **Run**。看到 *Success* 即可。
+   - 已经建过表的项目升级：v1.2 新增球员分档，需要再运行一次：`alter table public.settings add column if not exists player_tiers jsonb not null default '{}'::jsonb;`（不运行也能用，分档只存在当前设备上）。
 3. 左侧 **Authentication → Sign In / Providers**：确认 Email 是开启的。只有你自己用的话，可以关掉 **Confirm email**，注册后不用点确认邮件。
 4. 左侧 **Project Settings → API**（或 **Data API**），复制两样东西：
    - **Project URL**（形如 `https://xxxx.supabase.co`）

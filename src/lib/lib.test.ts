@@ -4,6 +4,7 @@ import { median, ratioRows, levelsByType, latestBySerial, splitOutliers } from '
 import { parseTypeLabel, typeLabel } from './types'
 import type { CardType, Sale } from './types'
 import { parseCsv, rowsFromSheetCsv } from './csv'
+import { makeObs, tierOf, tierRatioTable, type TierMap } from './ratios'
 
 const today = new Date(2026, 11, 16) // 2026-12-16
 
@@ -140,5 +141,50 @@ describe('查价', () => {
   it('首号、尾号提示', () => {
     expect(priceCheck(spec, 1, types, sales, rates, '2026-12-16').specialSerial).toContain('首号')
     expect(priceCheck(spec, 150, types, sales, rates, '2026-12-16').specialSerial).toContain('尾号')
+  })
+})
+
+describe('分档比例', () => {
+  const T = (id: string, player: string, is_auto: boolean): CardType => ({ id, player, series: 'TC', print_run: 150, is_auto, note: null })
+  const rates = { usd_cny: 7, eur_cny: 8 }
+  // 一档 X、Y：签字 ≈ 3× 无签；三档 P、Q：签字 ≈ 6× 无签。价格整体还在下跌（每月 -10%）
+  const players: [string, number, number][] = [['X', 5000, 3], ['Y', 8000, 3], ['P', 100, 6], ['Q', 150, 6]]
+  const types: CardType[] = players.flatMap(([p]) => [T(p + '0', p, false), T(p + '1', p, true)])
+  const sales: Sale[] = []
+  players.forEach(([p, base, k]) => {
+    for (let m = 0; m < 6; m++) {
+      const d = `2026-${String(6 + m).padStart(2, '0')}-1${m % 3}`
+      const lvl = base * Math.pow(0.9, m)
+      const jitter = 1 + ((m % 3) - 1) * 0.05
+      sales.push({ id: `${p}0${m}`, card_type_id: p + '0', serial: null, price: lvl * jitter, currency: 'CNY', sold_on: d, platform: null, grade: null, note: null })
+      if (m % 2 === 1) sales.push({ id: `${p}1${m}`, card_type_id: p + '1', serial: null, price: lvl * k / jitter, currency: 'CNY', sold_on: d, platform: null, grade: null, note: null })
+    }
+  })
+  const tiers: TierMap = { X: 1, Y: 1, P: 3, Q: 3 }
+  const obs = makeObs(types, sales, rates, '2026-12-16')
+  it('分档比例：一档约 3×，三档约 6×，判断为「分档看」', () => {
+    const step = tierRatioTable(obs, tiers).find((s) => s.group === '签字')!
+    expect(step.tiers[1]!.r).toBeGreaterThan(2.6)
+    expect(step.tiers[1]!.r).toBeLessThan(3.5)
+    expect(step.tiers[3]!.r).toBeGreaterThan(5.2)
+    expect(step.tiers[3]!.r).toBeLessThan(7)
+    expect(step.verdict).toBe('分档看')
+  })
+  it('查价时优先用同档球员的比例', () => {
+    // Y 的签字卡没有记录：应按一档 X 的 3× 换算，而不是全体平均
+    const t2 = types.filter((t) => t.id !== 'Y1')
+    const s2 = sales.filter((s) => s.card_type_id !== 'Y1')
+    const r = priceCheck({ player: 'Y', series: 'TC', print_run: 150, is_auto: true }, null, t2, s2, rates, '2026-12-16', tiers)
+    const d = r.estimates.find((e) => e.kind === 'derived')!
+    expect(d.basis).toContain('同档')
+    const lvlY = levelsByType(t2, s2, rates, '180', '2026-12-16').get('Y0')!.median
+    expect(d.value / lvlY).toBeGreaterThan(2.6)
+    expect(d.value / lvlY).toBeLessThan(3.5)
+  })
+  it('没设置分档时用默认分档', () => {
+    expect(tierOf('Cooper Flagg', {})).toBe(1)
+    expect(tierOf('CMB', {})).toBe(3)
+    expect(tierOf('CMB', { CMB: 2 })).toBe(2)
+    expect(tierOf('某新人', {})).toBeNull()
   })
 })

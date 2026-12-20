@@ -1,6 +1,7 @@
 import type { CardType, NewCardType, NewSale, Rates, Sale } from './types'
 import { DEFAULT_RATES, typeKey } from './types'
 import type { ImportRow } from './csv'
+import type { TierMap } from './ratios'
 
 export interface DataStore {
   mode: 'local' | 'cloud'
@@ -14,6 +15,19 @@ export interface DataStore {
   deleteSale(id: string): Promise<void>
   getRates(): Promise<Rates>
   setRates(r: Rates): Promise<void>
+  getTiers(): Promise<TierMap>
+  /** 云端缺字段时会存到本机并抛出 NeedSqlError */
+  setTiers(m: TierMap): Promise<void>
+}
+
+export class NeedSqlError extends Error {}
+
+export const TIERS_LS = 'ct.tiers.v1'
+export function loadLocalTiers(): TierMap {
+  return load<TierMap>(TIERS_LS, {})
+}
+export function saveLocalTiers(m: TierMap) {
+  save(TIERS_LS, m)
 }
 
 /** 导入：缺的卡种先建，再批量写成交。返回新增条数。 */
@@ -102,6 +116,12 @@ export function createLocalStore(): DataStore {
     },
     async setRates(r) {
       save(LS.rates, { ...r, updated_at: now() })
+    },
+    async getTiers() {
+      return loadLocalTiers()
+    },
+    async setTiers(m) {
+      saveLocalTiers(m)
     },
   }
 }

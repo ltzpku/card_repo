@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useData } from '../data'
 import { usePlayers } from '../components/pickers'
-import { Badge, Card, Empty, Segmented, cx } from '../components/ui'
+import { Card, Empty, Segmented, cx } from '../components/ui'
+import TierRatios from '../components/TierRatios'
 import type { Window } from '../lib/stats'
-import { fmtMoney, fromCny, levelsByType, ratioRows, sortTypes } from '../lib/stats'
+import { fmtMoney, fromCny, levelsByType, sortTypes } from '../lib/stats'
 import type { Currency } from '../lib/types'
 import { typeLabel } from '../lib/types'
 
@@ -28,7 +29,6 @@ export default function Compare() {
     const t = types.find((x) => x.player === p && typeLabel(x) === label)
     return t ? levels.get(t.id) : undefined
   }
-  const rows = useMemo(() => ratioRows(types.filter((t) => shownPlayers.includes(t.player)), levels), [types, levels, shownPlayers])
   const chartData = labels.map((l) => {
     const o: Record<string, string | number> = { label: l }
     for (const p of shownPlayers) {
@@ -138,47 +138,7 @@ export default function Compare() {
         </div>
       </Card>
 
-      <Card title="比值" right={<span className="text-xs text-slate-500">? = 任一边少于 3 笔</span>}>
-        {rows.length === 0 ? (
-          <Empty>数据还不够算比值</Empty>
-        ) : (
-          <div className="-mx-4 overflow-x-auto px-4">
-            <table className="w-full min-w-max text-sm">
-              <thead>
-                <tr className="text-xs text-slate-500">
-                  <th className="sticky left-0 bg-white py-1 pr-3 text-left font-medium dark:bg-slate-900">比值</th>
-                  {shownPlayers.map((p) => (
-                    <th key={p} className="px-2 py-1 text-right font-medium">
-                      {p}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="tabular-nums">
-                {rows.map((r, i) => (
-                  <tr key={r.key} className={cx('border-t', i > 0 && rows[i - 1].group !== r.group ? 'border-slate-300 dark:border-slate-600' : 'border-slate-100 dark:border-slate-800')}>
-                    <td className="sticky left-0 whitespace-nowrap bg-white py-1.5 pr-3 dark:bg-slate-900">
-                      <Badge tone={r.group === '编号' ? 'indigo' : r.group === '签字' ? 'green' : 'amber'}>{r.group}</Badge> {r.label}
-                    </td>
-                    {shownPlayers.map((p) => {
-                      const c = r.cells.get(p)
-                      const weak = c && Math.min(c.nA, c.nB) < 3
-                      return (
-                        <td key={p} className={cx('px-2 py-1.5 text-right', weak && 'text-slate-400')}>
-                          {c ? `${c.value.toFixed(1)}×${weak ? '?' : ''}` : <span className="text-slate-300">–</span>}
-                        </td>
-                      )
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        <p className="mt-3 text-xs text-slate-500">
-          编号：同系列相邻两档限编的价格比（例如 /150 ÷ /275）。签字：同编号签字 ÷ 无签。系列：同编号不同系列（例如 TC ÷ TCU）。拿一个球员的比值和其他球员比，偏高或偏低的地方就是可能被高估或低估的档位。
-        </p>
-      </Card>
+      <TierRatios />
     </div>
   )
 }

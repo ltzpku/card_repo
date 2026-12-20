@@ -5,6 +5,7 @@ import { Badge, Card, Empty, Field, Input, Segmented, Select, Stat, cx } from '.
 import { priceCheck } from '../lib/pricecheck'
 import { fmtMoney, fromCny } from '../lib/stats'
 import { CURRENCY_SIGN } from '../lib/types'
+import { TIER_LABEL } from '../lib/ratios'
 
 const KEY = 'ct.check.v1'
 interface Q {
@@ -24,7 +25,7 @@ function loadQ(): Partial<Q> {
 }
 
 export default function Check() {
-  const { types, sales, rates, today, sel } = useData()
+  const { types, sales, rates, today, sel, tiers } = useData()
   const players = usePlayers()
   const seriesList = useMemo(() => [...new Set(types.map((t) => t.series))].sort(), [types])
   const runList = useMemo(() => [...new Set(types.map((t) => t.print_run))].sort((a, b) => (b ?? 1e9) - (a ?? 1e9)), [types])
@@ -52,11 +53,11 @@ export default function Check() {
   const serial = q.serial ? Number(q.serial) : null
   const serialBad = serial != null && printRun != null && (serial < 1 || serial > printRun)
   const spec = { player, series: q.series, print_run: printRun, is_auto: q.auto === '1' }
-  const r = useMemo(() => priceCheck(spec, serialBad ? null : serial, types, sales, rates, today), [player, q.series, printRun, q.auto, serial, serialBad, types, sales, rates, today]) // eslint-disable-line react-hooks/exhaustive-deps
+  const r = useMemo(() => priceCheck(spec, serialBad ? null : serial, types, sales, rates, today, tiers), [player, q.series, printRun, q.auto, serial, serialBad, types, sales, rates, today, tiers]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!types.length) return <Empty>还没有数据。先去「录入」或在「设置」里导入。</Empty>
 
-  const label = `${player} · ${q.series} ${printRun ? printRun + '编' : '无编号'}${q.auto === '1' ? '+Auto' : ''}`
+  const label = `${player}${r.tier ? `（${TIER_LABEL[r.tier]}）` : ''} · ${q.series} ${printRun ? printRun + '编' : '无编号'}${q.auto === '1' ? '+Auto' : ''}`
   const other = (v: number) => `${fmtMoney(fromCny(v, 'EUR', rates), 'EUR')} · ${fmtMoney(fromCny(v, 'USD', rates), 'USD')}`
   const W = r.estimates.reduce((a, e) => a + e.weight, 0)
 
@@ -201,7 +202,7 @@ export default function Check() {
             ))}
           </ul>
           <p className="mt-3 text-xs text-slate-500">
-            「直接」用这个型号自己的成交；「换算」用同球员其他卡种的价格，乘以其他球员在这两种卡之间的价格比。推荐价是按权重的几何平均：成交越多权重越大；换算跨的维度（系列、编号、签字）越多权重越低；同型号成交够多时，换算部分最多占三分之一。
+            「直接」用这个型号自己的成交；「换算」用同球员其他卡种的价格，乘以同档球员在这两种卡之间的价格比例（同档没有这组数据时用相邻档，再没有用全体，权重依次降低）。比例越不稳定、跨的维度（系列、编号、签字）越多，权重越低；同型号成交够多时，换算部分最多占三分之一。各档比例见「对比」页。
           </p>
         </Card>
       )}
@@ -215,7 +216,10 @@ export default function Check() {
               return (
                 <li key={p.player} className="text-sm">
                   <div className="mb-1 flex justify-between">
-                    <span className={cx(p.isTarget && 'font-semibold text-indigo-700 dark:text-indigo-300')}>{p.player}</span>
+                    <span className={cx(p.isTarget && 'font-semibold text-indigo-700 dark:text-indigo-300')}>
+                      {p.player}
+                      {p.tier && <span className="ml-1 text-xs font-normal text-slate-400">{TIER_LABEL[p.tier]}</span>}
+                    </span>
                     <span className="tabular-nums">
                       {fmtMoney(p.median)}
                       <span className="ml-1 text-xs text-slate-400">{p.n} 笔</span>
