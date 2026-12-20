@@ -18,9 +18,11 @@ export function Card({ title, right, children, className }: { title?: ReactNode;
   )
 }
 
-export function Field({ label, hint, error, children }: { label: string; hint?: ReactNode; error?: ReactNode; children: ReactNode }) {
+/** group：里面是按钮组（Segmented）时用 div，避免点标题误触第一个按钮 */
+export function Field({ label, hint, error, children, group }: { label: string; hint?: ReactNode; error?: ReactNode; children: ReactNode; group?: boolean }) {
+  const Tag = group ? 'div' : 'label'
   return (
-    <label className="block">
+    <Tag className="block" role={group ? 'group' : undefined} aria-label={group ? label : undefined}>
       <span className="mb-1 block text-[13px] font-medium text-slate-600 dark:text-slate-400">{label}</span>
       {children}
       {error ? (
@@ -28,7 +30,7 @@ export function Field({ label, hint, error, children }: { label: string; hint?: 
       ) : hint ? (
         <span className="mt-1 block text-xs text-slate-500">{hint}</span>
       ) : null}
-    </label>
+    </Tag>
   )
 }
 

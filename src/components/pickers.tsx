@@ -89,7 +89,7 @@ export function NewTypeForm({ player, onCreated, onCancel }: { player?: string; 
           </datalist>
         </Field>
       )}
-      <Field label="系列">
+      <Field label="系列" group>
         <Segmented
           value={series}
           onChange={setSeries}
@@ -105,7 +105,7 @@ export function NewTypeForm({ player, onCreated, onCancel }: { player?: string; 
         <Field label="限编" hint="没有编号就留空">
           <Input inputMode="numeric" value={run} onChange={(e) => setRun(e.target.value.replace(/\D/g, ''))} placeholder="150" />
         </Field>
-        <Field label="签字">
+        <Field label="签字" group>
           <Segmented
             value={auto}
             onChange={setAuto}

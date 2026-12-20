@@ -78,6 +78,15 @@ export default function Settings({ email }: { email?: string | null }) {
         )}
       </Card>
 
+      <Card title="卡种管理">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm text-slate-600 dark:text-slate-400">共 {types.length} 个卡种，可以加备注、删除没用到的卡种。</p>
+          <Button variant="soft" onClick={() => (location.hash = '#/types')}>
+            打开
+          </Button>
+        </div>
+      </Card>
+
       <Card title="汇率（1 单位 = 多少人民币）">
         <div className="grid grid-cols-2 gap-3">
           <Field label="美元">

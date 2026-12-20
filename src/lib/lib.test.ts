@@ -98,3 +98,47 @@ describe('CSV 导入', () => {
     expect(rows[0]).toMatchObject({ player: 'CMB', series: 'TC', print_run: 50, is_auto: true, serial: 1, price: 3100, sold_on: '2026-12-13' })
   })
 })
+
+import { priceCheck } from './pricecheck'
+
+describe('查价', () => {
+  const T = (id: string, player: string, series: string, print_run: number, is_auto = false): CardType => ({ id, player, series, print_run, is_auto, note: null })
+  const S = (card_type_id: string, price: number, sold_on: string, serial: number | null = null): Sale => ({
+    id: card_type_id + price + sold_on + serial, card_type_id, serial, price, currency: 'CNY', sold_on, platform: null, grade: null, note: null,
+  })
+  const rates = { usd_cny: 7, eur_cny: 8 }
+  // 参照球员 A、B：签字 /150 ≈ 6× 无签 /150；目标球员 C 只有无签 /150 数据
+  const types = [T('a1', 'A', 'TCU', 150), T('a2', 'A', 'TCU', 150, true), T('b1', 'B', 'TCU', 150), T('b2', 'B', 'TCU', 150, true), T('c1', 'C', 'TCU', 150), T('c2', 'C', 'TCU', 150, true)]
+  const sales = [
+    S('a1', 100, '2026-11-01'), S('a1', 100, '2026-11-20'), S('a2', 600, '2026-11-05'), S('a2', 600, '2026-11-25'),
+    S('b1', 200, '2026-11-01'), S('b1', 200, '2026-11-20'), S('b2', 1200, '2026-11-05'), S('b2', 1200, '2026-11-25'),
+    S('c1', 150, '2026-11-02'), S('c1', 150, '2026-11-22'), S('c1', 150, '2026-12-01'),
+    S('c2', 1000, '2026-12-10', 91), S('c2', 800, '2026-09-10', 91),
+  ]
+  const spec = { player: 'C', series: 'TCU', print_run: 150, is_auto: true }
+  const r = priceCheck(spec, 91, types, sales, rates, '2026-12-16')
+  it('找到这个编号的历史成交（新→旧）', () => {
+    expect(r.serialHistory.map((s) => s.price)).toEqual([1000, 800])
+  })
+  it('换算估算：C 无签 150 × 比值 6 = 900', () => {
+    const d = r.estimates.find((e) => e.kind === 'derived')!
+    expect(d.value).toBeCloseTo(900)
+  })
+  it('推荐价介于直接估算和换算估算之间', () => {
+    expect(r.recommended!).toBeGreaterThan(800)
+    expect(r.recommended!).toBeLessThan(1000)
+  })
+  it('同型号各球员对比', () => {
+    expect(r.peers.map((p) => p.player)).toEqual(['B', 'C', 'A'])
+  })
+  it('没有这个卡种的记录时，也能靠换算给出推荐价', () => {
+    const r2 = priceCheck(spec, null, types.filter((t) => t.id !== 'c2'), sales.filter((s) => s.card_type_id !== 'c2'), rates, '2026-12-16')
+    expect(r2.type).toBeUndefined()
+    expect(r2.recommended).toBeCloseTo(900)
+    expect(r2.confidence).toBe('低')
+  })
+  it('首号、尾号提示', () => {
+    expect(priceCheck(spec, 1, types, sales, rates, '2026-12-16').specialSerial).toContain('首号')
+    expect(priceCheck(spec, 150, types, sales, rates, '2026-12-16').specialSerial).toContain('尾号')
+  })
+})
