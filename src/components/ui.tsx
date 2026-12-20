@@ -6,10 +6,13 @@ export function cx(...c: (string | false | null | undefined)[]) {
 
 export function Card({ title, right, children, className }: { title?: ReactNode; right?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cx('rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800', className)}>
+    <section className={cx('rounded-3xl bg-white p-5 shadow-card ring-1 ring-indigo-100/70 dark:bg-slate-900 dark:ring-slate-800', className)}>
       {(title || right) && (
         <div className="mb-3 flex items-center justify-between gap-2">
-          {title && <h2 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100">{title}</h2>}
+          {title && <h2 className="flex items-center gap-2 text-[15px] font-semibold text-slate-900 dark:text-slate-100">
+              <span className="h-3.5 w-1 rounded-full bg-gradient-to-b from-indigo-400 to-indigo-600" aria-hidden />
+              {title}
+            </h2>}
           {right}
         </div>
       )}
@@ -35,7 +38,7 @@ export function Field({ label, hint, error, children, group }: { label: string; 
 }
 
 const inputBase =
-  'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100'
+  'w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-500/15 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100'
 
 export function Input(props: ComponentProps<'input'>) {
   return <input {...props} className={cx(inputBase, props.className)} />
@@ -47,25 +50,25 @@ export function Select(props: ComponentProps<'select'>) {
 
 export function Button({ variant = 'primary', className, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'ghost' | 'danger' | 'soft' }) {
   const v = {
-    primary: 'bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-slate-300 dark:disabled:bg-slate-700',
-    soft: 'bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700',
+    primary: 'bg-gradient-to-b from-indigo-500 to-indigo-600 text-white shadow-float hover:from-indigo-600 hover:to-indigo-700 disabled:from-slate-300 disabled:to-slate-300 disabled:shadow-none dark:disabled:from-slate-700 dark:disabled:to-slate-700',
+    soft: 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-slate-800 dark:text-indigo-200 dark:hover:bg-slate-700',
     ghost: 'text-indigo-600 hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-slate-800',
     danger: 'text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-slate-800',
   }[variant]
-  return <button {...p} className={cx('rounded-xl px-4 py-2.5 text-[15px] font-medium transition disabled:cursor-not-allowed', v, className)} />
+  return <button {...p} className={cx('rounded-2xl px-4 py-2.5 text-[15px] font-medium transition active:scale-[0.98] disabled:cursor-not-allowed', v, className)} />
 }
 
 export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { value: NoInfer<T>; label: ReactNode }[]; onChange(v: NoInfer<T>): void }) {
   return (
-    <div className="flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+    <div className="flex rounded-2xl bg-slate-100 p-1 dark:bg-slate-800">
       {options.map((o) => (
         <button
           key={o.value}
           type="button"
           onClick={() => onChange(o.value)}
           className={cx(
-            'flex-1 rounded-lg px-2 py-1.5 text-sm font-medium transition',
-            value === o.value ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-white' : 'text-slate-600 dark:text-slate-400',
+            'flex-1 rounded-xl px-2 py-1.5 text-sm font-medium transition',
+            value === o.value ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-950 dark:text-indigo-200' : 'text-slate-500 dark:text-slate-400',
           )}
         >
           {o.label}
@@ -77,7 +80,7 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
 
 export function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) {
   return (
-    <div className="rounded-xl bg-slate-50 px-3 py-2.5 dark:bg-slate-800/60">
+    <div className="rounded-2xl bg-indigo-50/70 px-3.5 py-3 dark:bg-slate-800/60">
       <div className="text-xs text-slate-500">{label}</div>
       <div className="mt-0.5 text-lg font-semibold tabular-nums text-slate-900 dark:text-slate-100">{value}</div>
       {sub && <div className="text-xs tabular-nums text-slate-500">{sub}</div>}

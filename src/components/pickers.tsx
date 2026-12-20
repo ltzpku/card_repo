@@ -78,7 +78,7 @@ export function NewTypeForm({ player, onCreated, onCancel }: { player?: string; 
   }
 
   return (
-    <div className="space-y-3 rounded-xl border border-dashed border-indigo-300 bg-indigo-50/50 p-3 dark:border-indigo-800 dark:bg-indigo-950/30">
+    <div className="space-y-3 rounded-2xl border border-dashed border-indigo-300 bg-indigo-50/50 p-3 dark:border-indigo-800 dark:bg-indigo-950/30">
       {player === undefined && (
         <Field label="球员">
           <Input list="players-list" value={p} onChange={(e) => setP(e.target.value)} placeholder="例如 Cooper Flagg" />

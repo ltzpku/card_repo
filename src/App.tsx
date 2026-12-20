@@ -43,24 +43,27 @@ function Shell({ email }: { email?: string | null }) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-24 text-slate-900 dark:bg-slate-950 dark:text-slate-100 sm:pb-8">
-      <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+    <div className="min-h-screen pb-28 text-slate-900 dark:text-slate-100 sm:pb-8">
+      <header className="sticky top-0 z-10 bg-slate-50/95 backdrop-blur-md dark:bg-slate-950/95" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-          <h1 className="text-base font-bold">球星卡价格记录</h1>
+          <h1 className="flex items-center gap-2 text-base font-bold">
+            <img src="/icon.svg" alt="" className="h-7 w-7 rounded-lg shadow-card" />
+            球星卡价格记录
+          </h1>
           <nav className="hidden gap-1 sm:flex">
             {TABS.map((t) => (
-              <button key={t.id} onClick={() => go(t.id)} className={cx('rounded-lg px-3 py-1.5 text-sm font-medium', tab === t.id ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800')}>
+              <button key={t.id} onClick={() => go(t.id)} className={cx('rounded-full px-3.5 py-1.5 text-sm font-medium transition', tab === t.id ? 'bg-white text-indigo-700 shadow-card dark:bg-slate-800 dark:text-indigo-200' : 'text-slate-500 hover:bg-white/70 dark:text-slate-400 dark:hover:bg-slate-800')}>
                 {t.label}
               </button>
             ))}
           </nav>
-          {store.mode === 'local' && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800 sm:hidden">本地模式</span>}
+          {store.mode === 'local' && <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-medium text-amber-800 sm:hidden">本地模式</span>}
         </div>
       </header>
 
       <main className="mx-auto max-w-3xl px-4 py-4">
         {error ? (
-          <div className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
+          <div className="rounded-3xl bg-red-50 p-4 text-sm text-red-700">
             读取数据出错：{error}
             <button className="ml-2 underline" onClick={() => reload()}>
               重试
@@ -81,10 +84,10 @@ function Shell({ email }: { email?: string | null }) {
         )}
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 sm:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-        <div className="grid grid-cols-6">
+      <nav className="fixed inset-x-0 bottom-0 z-10 px-3 sm:hidden" style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 12px)' }}>
+        <div className="grid grid-cols-6 rounded-[28px] bg-white/90 p-1.5 shadow-float ring-1 ring-indigo-100 backdrop-blur-md dark:bg-slate-900/90 dark:ring-slate-800">
           {TABS.filter((t) => t.id !== 'types').map((t) => (
-            <button key={t.id} onClick={() => go(t.id)} className={cx('flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium', tab === t.id ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500')}>
+            <button key={t.id} onClick={() => go(t.id)} className={cx('flex flex-col items-center gap-0.5 rounded-[22px] py-1.5 text-[11px] font-medium transition', tab === t.id ? 'bg-indigo-50 text-indigo-600 dark:bg-slate-800 dark:text-indigo-300' : 'text-slate-500')}>
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d={t.icon} />
               </svg>

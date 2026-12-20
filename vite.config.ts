@@ -13,8 +13,8 @@ export default defineConfig({
         short_name: '卡价',
         description: '记录球星卡成交价、看走势、比较编号和签字溢价',
         lang: 'zh-CN',
-        theme_color: '#0f172a',
-        background_color: '#f8fafc',
+        theme_color: '#2477dd',
+        background_color: '#f4f9fe',
         display: 'standalone',
         start_url: '/',
         icons: [

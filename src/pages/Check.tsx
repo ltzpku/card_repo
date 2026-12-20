@@ -111,12 +111,14 @@ export default function Check() {
           </Empty>
         ) : (
           <>
-            <div className="rounded-xl bg-indigo-50 px-4 py-3 dark:bg-indigo-950/40">
-              <div className="text-xs text-indigo-700 dark:text-indigo-300">推荐价</div>
-              <div className="text-3xl font-bold tabular-nums text-indigo-900 dark:text-indigo-100">{fmtMoney(r.recommended)}</div>
-              <div className="text-sm tabular-nums text-indigo-700/80 dark:text-indigo-300/80">{other(r.recommended)}</div>
+            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-400 via-indigo-500 to-indigo-600 px-5 py-4 text-white shadow-float">
+              <div className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/15" aria-hidden />
+              <div className="pointer-events-none absolute -bottom-12 right-10 h-24 w-24 rounded-full bg-white/10" aria-hidden />
+              <div className="text-xs font-medium text-indigo-50/90">推荐价</div>
+              <div className="text-[34px] font-bold leading-tight tabular-nums">{fmtMoney(r.recommended)}</div>
+              <div className="text-sm tabular-nums text-indigo-50/90">{other(r.recommended)}</div>
               {r.range && (
-                <div className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                <div className="mt-2 inline-block rounded-full bg-white/20 px-3 py-1 text-xs">
                   合理区间 <span className="tabular-nums">{fmtMoney(r.range[0])} – {fmtMoney(r.range[1])}</span>
                 </div>
               )}

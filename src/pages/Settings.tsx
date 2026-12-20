@@ -119,7 +119,7 @@ export default function Settings({ email }: { email?: string | null }) {
           ))}
         </ul>
         {tierMsg === 'SQL' ? (
-          <div className="mt-3 rounded-lg bg-amber-50 p-2 text-xs text-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+          <div className="mt-3 rounded-2xl bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
             已保存在这台设备上。要在其他设备同步，请在 Supabase → SQL Editor 运行一次：
             <code className="mt-1 block select-all break-all rounded bg-white/70 p-1.5 font-mono dark:bg-black/30">
               alter table public.settings add column if not exists player_tiers jsonb not null default '{}'::jsonb;
@@ -166,10 +166,10 @@ export default function Settings({ email }: { email?: string | null }) {
           type="file"
           accept=".csv,text/csv"
           onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])}
-          className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-indigo-700"
+          className="block w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-indigo-700"
         />
         {preview && (
-          <div className="mt-3 space-y-2 rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800/60">
+          <div className="mt-3 space-y-2 rounded-2xl bg-slate-50 p-3 text-sm dark:bg-slate-800/60">
             <div>
               {preview.name}：识别出 <strong>{preview.rows.length}</strong> 条，涉及 {new Set(preview.rows.map((r) => r.player)).size} 位球员
               {preview.errors.length > 0 && <span className="text-amber-700">，{preview.errors.length} 行有问题会跳过</span>}

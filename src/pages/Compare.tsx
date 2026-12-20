@@ -9,7 +9,7 @@ import { fmtMoney, fromCny, levelsByType, sortTypes } from '../lib/stats'
 import type { Currency } from '../lib/types'
 import { typeLabel } from '../lib/types'
 
-const COLORS = ['#6366f1', '#f97316', '#10b981', '#0ea5e9', '#e11d48', '#a855f7', '#eab308', '#64748b']
+const COLORS = ['#2477dd', '#f59e0b', '#14b8a6', '#7cc4fa', '#f43f5e', '#8b5cf6', '#eab308', '#6682a1']
 
 export default function Compare() {
   const { types, sales, rates, today } = useData()
@@ -125,13 +125,13 @@ export default function Compare() {
         <div className="h-72 w-full">
           <ResponsiveContainer>
             <BarChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-              <CartesianGrid stroke="#e2e8f0" vertical={false} />
-              <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#64748b' }} interval={0} angle={-30} textAnchor="end" height={60} />
-              <YAxis tick={{ fontSize: 11, fill: '#64748b' }} width={56} tickFormatter={(v: number) => fmtMoney(v, cur)} />
+              <CartesianGrid stroke="#dbe8f5" vertical={false} />
+              <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#6682a1' }} interval={0} angle={-30} textAnchor="end" height={60} />
+              <YAxis tick={{ fontSize: 11, fill: '#6682a1' }} width={56} tickFormatter={(v: number) => fmtMoney(v, cur)} />
               <Tooltip formatter={(v) => fmtMoney(Number(v), cur)} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
               {shownPlayers.map((p) => (
-                <Bar key={p} isAnimationActive={false} dataKey={p} fill={COLORS[players.indexOf(p) % COLORS.length]} radius={[3, 3, 0, 0]} />
+                <Bar key={p} isAnimationActive={false} dataKey={p} fill={COLORS[players.indexOf(p) % COLORS.length]} radius={[6, 6, 0, 0]} />
               ))}
             </BarChart>
           </ResponsiveContainer>

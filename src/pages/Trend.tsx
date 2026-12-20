@@ -46,7 +46,7 @@ export default function Trend() {
           <div className="h-72 w-full">
             <ResponsiveContainer>
               <ScatterChart margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-                <CartesianGrid stroke="#e2e8f0" vertical={false} />
+                <CartesianGrid stroke="#dbe8f5" vertical={false} />
                 <XAxis
                   dataKey="x"
                   type="number"
@@ -56,17 +56,17 @@ export default function Trend() {
                     const d = new Date(v)
                     return d.getMonth() === 0 ? `${d.getFullYear()}年1月` : `${d.getMonth() + 1}月`
                   }}
-                  tick={{ fontSize: 12, fill: '#64748b' }}
+                  tick={{ fontSize: 12, fill: '#6682a1' }}
                   minTickGap={24}
                 />
-                <YAxis dataKey="y" type="number" tickFormatter={(v: number) => '¥' + (v >= 10000 ? (v / 10000).toFixed(1) + '万' : v.toFixed(0))} tick={{ fontSize: 12, fill: '#64748b' }} width={56} />
+                <YAxis dataKey="y" type="number" tickFormatter={(v: number) => '¥' + (v >= 10000 ? (v / 10000).toFixed(1) + '万' : v.toFixed(0))} tick={{ fontSize: 12, fill: '#6682a1' }} width={56} />
                 <Tooltip
                   cursor={{ strokeDasharray: '3 3' }}
                   content={({ payload }) => {
                     const p = payload?.[0]?.payload as { date: string; y: number; serial: number | null } | undefined
                     if (!p) return null
                     return (
-                      <div className="rounded-lg bg-white px-3 py-2 text-xs shadow ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700">
+                      <div className="rounded-2xl bg-white px-3 py-2 text-xs shadow-card ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700">
                         <div className="font-medium">{p.date}{p.serial ? ` · #${p.serial}` : ''}</div>
                         <div>{fmtMoney(p.y)}</div>
                       </div>
@@ -74,8 +74,8 @@ export default function Trend() {
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Scatter isAnimationActive={false} name="每笔成交" data={pts} fill="#6366f1" fillOpacity={0.6} />
-                <Scatter isAnimationActive={false} name="月中位数" data={line} fill="#f97316" line={{ stroke: '#f97316', strokeWidth: 2 }} lineType="joint" />
+                <Scatter isAnimationActive={false} name="每笔成交" data={pts} fill="#3a92ee" fillOpacity={0.55} />
+                <Scatter isAnimationActive={false} name="月中位数" data={line} fill="#1d61c0" line={{ stroke: '#1d61c0', strokeWidth: 2.5 }} lineType="joint" />
               </ScatterChart>
             </ResponsiveContainer>
           </div>
